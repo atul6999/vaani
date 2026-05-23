@@ -1,0 +1,89 @@
+{
+  "name": "voice-dictation-poc",
+  "version": "0.1.3",
+  "description": "Vaani: Mac-first voice dictation powered by OpenAI transcription.",
+  "author": "MMT",
+  "main": "./out/main/index.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "icon:mac": "node scripts/generate-icon.mjs",
+    "pack:mac": "npm run icon:mac && CSC_IDENTITY_AUTO_DISCOVERY=false electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --dir",
+    "release:prepare": "node scripts/prepare-dmg-build.mjs",
+    "dist:mac": "npm run release:prepare && npm run icon:mac && CSC_IDENTITY_AUTO_DISCOVERY=false electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg",
+    "dist:mac:signed": "npm run release:prepare && npm run icon:mac && electron-vite build && electron-builder --mac dmg",
+    "notarize:mac": "NOTARIZE=true node scripts/notarize-mac.cjs \"release/mac-arm64/Vaani.app\"",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run"
+  },
+  "build": {
+    "appId": "com.mmt.vaani",
+    "productName": "Vaani",
+    "asar": true,
+    "npmRebuild": false,
+    "asarUnpack": [
+      "**/*.node",
+      "node_modules/uiohook-napi/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!**/.env*",
+      "!logs/**/*",
+      "!tests/**/*",
+      "!src/**/*",
+      "!docs/**/*",
+      "!models/**/*",
+      "!resources/local-models/**/*"
+    ],
+    "afterSign": "scripts/notarize-mac.cjs",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.inherit.plist",
+      "notarize": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Vaani records speech so it can transcribe and paste dictated text.",
+        "NSAppleEventsUsageDescription": "Vaani uses paste automation to put transcribed text into the focused app."
+      }
+    },
+    "dmg": {
+      "artifactName": "Vaani-${version}-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sherpa-onnx-node": "^1.13.1",
+    "uiohook-napi": "^1.5.0"
+  },
+  "devDependencies": {
+    "@electron/notarize": "^3.1.1",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.3.1",
+    "electron-builder": "^26.8.1",
+    "electron-vite": "^3.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}

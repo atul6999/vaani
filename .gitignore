@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build and packaging output
+out/
+out-tsc/
+dist/
+release/
+build/icon.iconset/
+
+# Local model/runtime artifacts
+models/
+resources/local-models/
+
+# Secrets and local machine config
+.env*
+!.env.example
+*.local
+.npmrc
+.yarnrc
+
+# Editor and OS state
+.idea/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Accidental URL-shaped clone directory
+https:/
