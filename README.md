@@ -1,83 +1,154 @@
 # Vaani
 
-Mac-first desktop proof of concept for direct voice dictation into any focused text field.
+**Speak once. Paste anywhere.**
 
-## Setup
+Vaani is a Mac-first voice dictation app built for people who write across many tools all day:
+chat, email, docs, tickets, code editors, prompts, and CRM fields. Press one shortcut, speak
+naturally, and Vaani places clean text directly into the field you were already using.
 
-1. Install dependencies:
+It is not another transcript box to copy from. Vaani is designed to feel like a faster input layer
+for your Mac.
 
-   ```bash
-   npm install
-   ```
+## Why Vaani Exists
 
-2. Start the app:
+Modern work has become text-heavy. The bottleneck is often not thinking, it is getting enough
+context out of your head and into the right tool.
 
-   ```bash
-   npm run dev
-   ```
+Vaani helps you move from thought to text without breaking flow:
 
-3. Open the Electron settings window and save your OpenAI API key in Settings.
+- Dictate a detailed AI prompt without typing it line by line.
+- Reply to Slack, email, or a support thread from the field already in focus.
+- Capture meeting follow-ups, bug notes, PR feedback, and product ideas while they are fresh.
+- Write longer, clearer context for agents and collaborators with less keyboard friction.
 
-The app does not read OpenAI secrets from `.env` or the renderer bundle. The key is stored in the
-Electron user data folder, using Electron `safeStorage` when macOS makes encryption available.
+## The Core Experience
 
-## Product Screens
+1. Focus any text field on your Mac.
+2. Hold `Option + Space`, speak, then release.
+3. Vaani transcribes the audio and pastes the result back into that same field.
 
-- Home shows overall readiness for OpenAI, microphone, and Accessibility.
-- Settings lets you save or clear the OpenAI key, change model settings, request macOS permissions,
-  list `/v1/models`, and choose a likely transcription model.
-- Tests runs diagnostic checks and displays success or failed results with hints.
-- History lists saved local transcriptions by timestamp, model, language, and text.
+For longer notes, tap `Option + Space` to start dictation and tap it again to stop. Press `Esc`
+while recording to cancel without pasting.
 
-## macOS Permissions
+Behind the scenes, Vaani uses a temporary clipboard write, pastes the transcript, and restores your
+previous clipboard text after the paste.
 
-The app needs:
+## What Makes It Different
 
-- Microphone access for recording.
-- Accessibility access for direct paste into other apps.
+**Direct paste, not copy-paste cleanup**
 
-The settings window shows both statuses. In development, macOS may list the app as `Electron`, not
-`Vaani`. If it does not appear automatically, use the `+` button in System Settings → Privacy
-& Security → Accessibility and add:
+Vaani is built around the active text field. The happy path is record, transcribe, paste, continue.
+
+**Mac-first by design**
+
+The app uses macOS microphone and Accessibility permissions, global shortcuts, a focused desktop
+window, and packaging for a native DMG workflow.
+
+**Private by default for credentials**
+
+Your OpenAI key is saved locally in the Electron user data folder. Vaani uses Electron
+`safeStorage` when macOS makes encryption available. API keys are not read from `.env`, not bundled
+into the renderer, and not written to logs.
+
+**Useful history without cloud lock-in**
+
+Transcript history is stored locally as `transcripts.json`, with timestamps, model details,
+language, and text so you can reuse or inspect past dictations.
+
+**Cloud today, local-ready architecture**
+
+OpenAI transcription is the primary working path today. The app also includes a model library,
+download state, and experimental local runtime work for future offline voice models.
+
+**Built for confidence**
+
+The app surfaces readiness for OpenAI, microphone access, Accessibility access, models, logs, and
+diagnostics so setup problems are visible instead of mysterious.
+
+## Product Surfaces
+
+- **Home** shows readiness, setup progress, usage stats, and quick actions.
+- **Settings** handles API key storage, permissions, transcription settings, silence behavior,
+  overlay behavior, and shortcut preferences.
+- **Models** lists cloud and local voice model options, including experimental local downloads.
+- **History** keeps past dictations local and searchable.
+- **Health** runs diagnostic checks for setup, transcription, permissions, and paste behavior.
+- **Overlay** gives lightweight recording feedback without turning dictation into a separate
+  writing app.
+
+## Current Status
+
+Vaani is a working macOS product prototype.
+
+Working today:
+
+- Global `Option + Space` dictation flow.
+- Direct paste into the focused app.
+- OpenAI cloud transcription.
+- Local API key storage.
+- Local transcript history.
+- Settings, models, health, and history screens.
+- Unsigned macOS DMG packaging.
+
+Still in progress:
+
+- Signed and notarized public macOS distribution.
+- Production-ready local/offline model runtime.
+- Broader release hardening across clean Mac installs.
+
+## Download
+
+The latest uploaded DMG is available from the GitHub release:
+
+[Download Vaani 0.1.3 for macOS arm64](https://github.com/atul6999/vaani/releases/tag/v0.1.3)
+
+This build is currently unsigned. macOS Gatekeeper may warn when opening it outside the development
+machine.
+
+## Getting Started
+
+1. Install the DMG or run the app from source.
+2. Open Vaani and grant microphone access.
+3. Grant Accessibility access so Vaani can paste into the focused app.
+4. Save your OpenAI API key in Settings.
+5. Focus any text field and press `Option + Space`.
+
+In development, macOS may list the app as `Electron`, not `Vaani`. If it does not appear
+automatically, use the `+` button in System Settings -> Privacy & Security -> Accessibility and add:
 
 ```text
 node_modules/electron/dist/Electron.app
 ```
 
-Then enable it and restart the app if the shortcut hook does not pick up release events immediately.
+Then enable it and restart the app if the shortcut hook does not pick up release events
+immediately.
 
-## Usage
+## Privacy And Local Data
 
-- Hold `Option + Space` to record, then release to transcribe and paste.
-- Tap `Option + Space` to start longer dictation.
-- Tap `Option + Space` again to stop, transcribe, and paste.
-- Press `Esc` while recording to cancel without pasting.
+- OpenAI API keys are stored locally in the Electron user data folder.
+- Logs redact API keys and dictated transcript text.
+- Logs may include metadata such as audio byte counts, model names, and HTTP status codes.
+- Transcript history is stored locally in the Electron user data folder as `transcripts.json`.
+- Local model downloads are stored outside the app bundle and tracked in `model-state.json`.
 
-The transcript is pasted through a temporary clipboard write and the previous clipboard text is restored after paste.
+## Developer Notes
 
-## Browser Preview
+Install dependencies:
 
-`http://localhost:5173/` is only a renderer preview when opened in a normal browser. The working
-desktop controls need Electron's preload bridge, so use the separate `Vaani` macOS window
-launched by `npm run dev` for microphone permission, Accessibility permission, global shortcuts,
-direct paste, tests, settings, models, and history.
+```bash
+npm install
+```
 
-Logs are written to `logs/voice-poc.log`. The log keeps metadata such as audio byte counts, model
-names, and HTTP status codes, while redacting API keys and dictated transcript text.
+Start the Electron app:
 
-Transcript history is stored locally in the Electron user data folder as `transcripts.json`.
+```bash
+npm run dev
+```
 
-## Local Models
-
-The Models page can download configured local voice model artifacts into the Electron user data
-folder. Current downloadable voice entries focus on the experimental Parakeet archives. Downloads
-are stored outside the app bundle, tracked in `model-state.json`, and can be removed from the
-Models page.
-
-Downloading a model prepares the artifact for the local runtime. Parakeet uses `sherpa-onnx-node`
-in dev mode.
-
-## macOS DMG
+`http://localhost:5173/` is only a renderer preview in a normal browser. The working desktop
+controls need Electron's preload bridge, so use the Vaani macOS window launched by `npm run dev`
+for microphone permission, Accessibility permission, global shortcuts, direct paste, settings,
+models, diagnostics, and history.
 
 Build an unsigned local DMG:
 
@@ -91,10 +162,7 @@ Build an unpacked `.app` folder for faster local checks:
 npm run pack:mac
 ```
 
-Unsigned builds are for local testing. Public distribution still needs an Apple Developer signing
-identity and notarization credentials.
-
-The app icon is generated before mac builds:
+Regenerate the app icon:
 
 ```bash
 npm run icon:mac
@@ -107,9 +175,9 @@ NOTARIZE=true npm run dist:mac:signed
 ```
 
 That command requires an Apple Developer ID certificate in Keychain and one notarization credential
-strategy: `APPLE_KEYCHAIN_PROFILE`, App Store Connect API key variables, or Apple ID
-app-specific password variables. Local model weights and unverified runtime binaries are excluded
-from the DMG; see `docs/packaging/local-runtime-bundling.md`.
+strategy: `APPLE_KEYCHAIN_PROFILE`, App Store Connect API key variables, or Apple ID app-specific
+password variables. Local model weights and unverified runtime binaries are excluded from the DMG;
+see `docs/packaging/local-runtime-bundling.md`.
 
 ## Verification
 
